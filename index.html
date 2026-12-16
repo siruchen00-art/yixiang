@@ -763,7 +763,7 @@ dialog::backdrop{background:#1c2e401f}
 #cast #toss .diagram{margin:clamp(24px,4.7dvh,42px) auto clamp(20px,4dvh,34px)}
 #casting #toss:disabled{opacity:1;cursor:default}
 #casting #toss:focus-visible{outline:none}
-#casting #toss:focus-visible .tossLabel{outline:1px solid #8194a7;outline-offset:5px}
+html[data-keys] #casting #toss:focus-visible .tossLabel{outline:1px solid #8194a7;outline-offset:5px}
 .tossLabel,.coins{display:inline-flex;align-items:center}
 .tossLabel{gap:10px;min-height:36px;font-size:var(--reading);letter-spacing:.03em}
 .coins{gap:4px;color:var(--sub)}
@@ -787,8 +787,61 @@ dialog::backdrop{background:#1c2e401f}
  #cast .head{padding-block:9px}
  #cast #castHint{min-height:1.8em}
 }
+/* 占位跟随真实网格。只改变底色，文字、按钮、画框均不移动。 */
+@keyframes breathe{0%,100%{background-color:#f0f3f6}50%{background-color:var(--line)}}
+.page[data-boot] :is(#hex,#mobileHex,.num,#name,#verse,#mobileName,#mobileVerse,#mobileNo,#keyLine,.labelFace h3,.credit,.prose p):before,
+.page[data-boot] .canvas:before,:is([data-load],.developing):before{
+ content:"";display:block;background:#f0f3f6;
+ animation:breathe 1.8s ease-in-out var(--beat,0s) infinite
+}
+.page[data-boot] :is(.num,#name,#verse,#mobileName,#mobileVerse,#mobileNo,#keyLine,.labelFace h3,.credit,.prose p):before{
+ width:var(--bar,4em);max-width:100%;height:.86em;margin-block:.34em
+}
+.page[data-boot] :is(#hex,#mobileHex):before{width:clamp(54px,5.2vw,76px);aspect-ratio:84/68}
+.page[data-boot] #mobileHex:before{width:clamp(30px,7.7vw,48px)}
+.page[data-boot] #mobileNo{display:inline-block;vertical-align:middle;--bar:1.25em}
+.page[data-boot] :is(#mobileVerse,#verse){--bar:6em}
+.page[data-boot] .num>:is(b,span){display:none}
+.page[data-boot] .num{color:transparent;height:1.6em;overflow:hidden}
+.page[data-boot] .labelFace h3{--bar:2.2em}
+.page[data-boot] .prose p{display:block;--bar:88%}
+.page[data-boot] .prose p+p{--bar:61%}
+.page[data-boot] #keyLine{--bar:80%}
+.page[data-boot] #parts{visibility:hidden}
+.page[data-boot] .canvas,.canvas:is([data-load],.developing),#imageArea:is([data-load],.developing){position:relative;container-type:size}
+.page[data-boot] .canvas:before,.canvas:is([data-load],.developing):before,#imageArea:is([data-load],.developing):before{
+ position:absolute;inset:0;margin:auto;aspect-ratio:var(--ratio,1122 / 1402);
+ width:min(100%,calc(100cqh * var(--ratio,1122 / 1402)));height:auto
+}
+@media(orientation:landscape) and (max-height:560px),(orientation:landscape) and (max-width:750px){
+ .multi .canvas:before{margin-left:0!important}
+}
+.developing>img:not(.detailCrop img){position:relative}
+.detailCrop:is([data-load],.developing):before{position:absolute;inset:0}
+#imageArea[data-load]{cursor:default;--line:#303639}
+#imageArea:is([data-load],.developing):before{opacity:.12;--line:#778797}
+#imageArea[data-load] img,.page[data-boot] .canvas img,[data-load] img{visibility:hidden}
+[data-load="error"]:before{animation:none}
+[data-load="error"]{cursor:pointer}
+:is(.canvas,.detailCrop)[data-load="error"]:after,#retryArt{
+ position:absolute;inset:0;margin:auto;display:grid;place-items:center;
+ color:var(--sub);font:400 var(--small)/1.6 var(--sans)
+}
+:is(.canvas,.detailCrop)[data-load="error"]:after{content:"点击重试"}
+#retryArt{color:white;width:fit-content;height:fit-content;min-width:84px}
+@media(prefers-reduced-motion:reduce){
+ .page[data-boot] *:before,:is([data-load],.developing):before{animation:none!important}
+}
+/* 手指点按、滚动与自动定位不描边。键盘操作仍标示当前位置。 */
+html:not([data-keys]) :focus{outline:none!important}
+html[data-keys] :is(.flow,.prose,.identity):focus-visible{outline:none;box-shadow:inset 2px 0 var(--line)}
+@media(orientation:portrait) and (min-height:731px) and (max-width:600px){
+ .lin .exhibitFace .stage{padding-bottom:calc(20px - var(--room))}
+}
+.page[data-boot] .canvas[data-ready]:before{display:none}
+.page[data-boot] .canvas[data-ready] img{visibility:visible}
 </style></head>
-<body class="lin"><div class="page">
+<body class="lin"><div class="page" data-boot aria-busy="true">
 <header><h1><button id="intro" type="button" aria-label="易象 · 序" aria-haspopup="dialog" aria-controls="about" title="易象 · 序">易象<svg class="dot" viewBox="0 0 14 14" width="14" height="14" xmlns="http://www.w3.org/2000/svg" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5.75 0.11251A7.0 7.0 0 0 0 5.75 13.88749Z"/><path transform="translate(14 0) scale(-1 1)" d="M5.75 0.11251A7.0 7.0 0 0 0 5.75 13.88749ZM5.75 1.54129A5.6 5.6 0 0 0 5.75 12.45871Z"/></svg></button></h1><button id="castOpen" aria-controls="cast" aria-haspopup="dialog">起卦<svg class="icon cast-sign" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
  <circle cx="10" cy="12" r="8.75"/>
  <path d="M7.5 9.5h5v5h-5zM15.9 3.45a8.9 8.9 0 0 1 0 17.1M21 3.8a8.95 8.95 0 0 1 0 16.4"/>
@@ -852,7 +905,36 @@ dialog::backdrop{background:#1c2e401f}
 <p>读《周易》，也常从这样的小处开始。未济卦里，一只小狐快要渡过河，尾巴却湿了。往前翻一卦，名叫既济，开头竟也写着「濡其尾」。事情到了哪一步，有时要俯下身来，才看得清。</p>
 <p>《易象》把每一卦画三次。<span class="seriesName">「万象」</span>随卦义变换画法，<span class="seriesName">「至简」</span>以线与色写聚散与进退，<span class="seriesName">「诗境」</span>将卦意寄于山水与日常。有时，画一株低头的草，就有了风。</p>
 </div><div class="details"><button id="begin" type="button">进入<svg width="36" height="12" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34l-6-5m6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div></div></dialog>
-<dialog id="light" aria-label="放大作品"><div id="imageArea"><img alt=""></div><div class="tools"><button id="scale" aria-label="查看原尺寸"><svg class="icon plus" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg><svg class="icon minus" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg></button><button class="dismiss" aria-label="关闭大图"><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg></button></div></dialog>
+<dialog id="light" aria-label="放大作品"><div id="imageArea"><img alt=""><button id="retryArt" hidden>点击重试</button></div><div class="tools"><button id="scale" aria-label="查看原尺寸"><svg class="icon plus" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg><svg class="icon minus" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg></button><button class="dismiss" aria-label="关闭大图"><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg></button></div></dialog>
+<script data-shell>
+// 正文到达前沿用展厅网格，回访和深链接直接预留对应画位。
+(()=>{
+ let hash=location.hash;
+ if(!hash)try{hash=localStorage.getItem('yixiang.position')||''}catch{}
+ const [number,choice]=hash.slice(1).split('-').map(Number);
+ const covers=[["assets/01-tianxing.webp","assets/01-shiji.webp","assets/01-yuntian.webp"],["assets/02-tushang.webp","assets/02-di.webp","assets/02-anjia.webp"],["assets/03-potu.webp","assets/03-jiajian.webp","assets/03-guoshi.webp"],["assets/04-chujian.webp","assets/04-tan.webp","assets/04-ruwu.webp"],["assets/05-yunlai.webp","assets/05-weiluo.webp","assets/05-yedi.webp"],["assets/06-yitu.webp","assets/06-cuoshen.webp","assets/06-fenliu.webp"],["assets/07-jingbian.webp","assets/07-lie.webp","assets/07-baichuan.webp"],["assets/08-mantian.webp","assets/08-xiangdi.webp","assets/08-tongdu.webp"],["assets/09-weiyu-candidate-a.webp","assets/09-jicheng.webp","assets/09-yiduo.webp"],["assets/10-luojiao.webp","assets/10-xiexing.webp","assets/10-qiaojin.webp"],["assets/11-yungen.webp","assets/11-jiekou.webp","assets/11-guoshan.webp"],["assets/12-mingqiang.webp","assets/12-yaodui.webp","assets/12-jingdai.webp"],["assets/13-weihuo.webp","assets/13-xiangxin.webp","assets/13-yeyuan.webp"],["assets/14-manpeng.webp","assets/14-gaozhao.webp","assets/14-chengguang.webp"],["assets/15-diping.webp","assets/15-dichu.webp","assets/15-maihai.webp"],["assets/16-tiaopai.webp","assets/16-tanqi.webp","assets/16-yisheng.webp"],["assets/17-shoujiang.webp","assets/17-yibo.webp","assets/17-zhuanwan.webp"],["assets/18-xinzhu.webp","assets/18-neibu.webp","assets/18-diyizhen.webp"],["assets/19-jieshou-v2.webp","assets/19-xiachui.webp","assets/19-fushui.webp"],["assets/20-tianbian.webp","assets/20-pangguan.webp","assets/20-caoshang.webp"],["assets/21-kailie.webp","assets/21-qiehe.webp","assets/21-poxi.webp"],["assets/22-shijin.webp","assets/22-miaobian.webp","assets/22-zishan.webp"],["assets/23-tuiluo.webp","assets/23-que.webp","assets/23-xuanya.webp"],["assets/24-yiyang.webp","assets/24-loutou.webp","assets/24-xuexia.webp"],["assets/25-guoyu.webp","assets/25-ouluo.webp","assets/25-kongzhuang-candidate-a.webp"],["assets/26-shanzhongzhou.webp","assets/26-shencang.webp","assets/26-fuzhongri.webp"],["assets/27-kaikou.webp","assets/27-mennei.webp","assets/27-bu.webp"],["assets/28-liangxia.webp","assets/28-fuzhong.webp","assets/28-yudi.webp"],["assets/29-chongyuan.webp","assets/29-xialuo.webp","assets/29-qian.webp"],["assets/30-jiguang.webp","assets/30-jiexu.webp","assets/30-jiangxiao.webp"],["assets/31-xianying.webp","assets/31-liangduan.webp","assets/31-yuzi.webp"],["assets/32-zhou.webp","assets/32-ke.webp","assets/32-chui.webp"],["assets/33-luduan.webp","assets/33-tuichang.webp","assets/33-shanbei.webp"],["assets/34-shoufeng.webp","assets/34-cunxu.webp","assets/34-songxia.webp"],["assets/35-wandaoxiangyang.webp","assets/35-lishui.webp","assets/35-tianjie.webp"],["assets/36-hudeng.webp","assets/36-fengzhong.webp","assets/36-dimai.webp"],["assets/37-lubian.webp","assets/37-luxin.webp","assets/37-tanghaire.webp"],["assets/38-tongyizhiyan.webp","assets/38-fencha.webp","assets/38-yichi.webp"],["assets/39-shuiguoshanjing.webp","assets/39-gaidao.webp","assets/39-huishan.webp"],["assets/40-yusan.webp","assets/40-songxian-candidate-a.webp","assets/40-songsheng.webp"],["assets/41-jianshu.webp","assets/41-yixi.webp","assets/41-shichuang.webp"],["assets/42-yuegeng.webp","assets/42-luodian.webp","assets/42-fengji.webp"],["assets/43-mandaobianyan.webp","assets/43-kaixi-candidate-b.webp","assets/43-juekou.webp"],["assets/44-fengdecemian.webp","assets/44-xieru.webp","assets/44-cuofan.webp"],["assets/45-chipan.webp","assets/45-yuezaizheli.webp","assets/45-muji.webp"],["assets/46-yangshu.webp","assets/46-jiejie.webp","assets/46-liangpianye.webp"],["assets/47-yushui.webp","assets/47-butui.webp","assets/47-xiliu-candidate-b.webp"],["assets/48-yijingjimian.webp","assets/48-jingxin.webp","assets/48-yourenlaiguo.webp"],["assets/49-huanli.webp","assets/49-dise.webp","assets/49-bingbian.webp"],["assets/50-guyufan.webp","assets/50-fuzhonghuo.webp","assets/50-ruyun.webp"],["assets/51-fulei.webp","assets/51-cuowei.webp","assets/51-jingqi.webp"],["assets/52-qiyan.webp","assets/52-zhibu.webp","assets/52-duizuo.webp"],["assets/53-wanpo.webp","assets/53-disanzhan.webp","assets/53-youyichun.webp"],["assets/54-xijian.webp","assets/54-liewai.webp","assets/54-chiyibu.webp"],["assets/55-zhouliang.webp","assets/55-daoding.webp","assets/55-chukui.webp"],["assets/56-jiesu.webp","assets/56-yixianzhige.webp","assets/56-mutu.webp"],["assets/57-ruchuang.webp","assets/57-shentou.webp","assets/57-weifeng.webp"],["assets/58-huihua.webp","assets/58-liangjian.webp","assets/58-fenyue.webp"],["assets/59-yihejin.webp","assets/59-sanju.webp","assets/59-shuizhongyan.webp"],["assets/60-yusange.webp","assets/60-qiping.webp","assets/60-yizhi.webp"],["assets/61-tongyizhenfeng.webp","assets/61-xinzhao.webp","assets/61-zhuli.webp"],["assets/62-dilue.webp","assets/62-chutou.webp","assets/62-qiangwaiyiduo.webp"],["assets/63-zuowen.webp","assets/63-hefeng.webp","assets/63-jiangluo.webp"],["assets/64-chongpai.webp","assets/64-haichabanbu.webp","assets/64-weijian.webp"]];
+ const trio=covers[number-1]||covers[0];
+ const page=document.querySelector('.page');
+ const tabs=document.querySelectorAll('nav button');
+ function preview(mode){
+  document.getElementById('gallery').classList.toggle('multi',mode===4);
+  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i+1)));
+  document.querySelectorAll('article').forEach((a,i)=>{
+   a.hidden=mode!==4&&mode!==i+1;
+   const img=a.querySelector('img');
+   if(a.hidden||img.hasAttribute('src'))return;
+   img.onload=()=>{if(page.hasAttribute('data-boot'))img.parentElement.setAttribute('data-ready','')};
+   img.src=trio[i];
+  });
+ }
+ page.querySelectorAll('header,aside,.stage').forEach(el=>el.inert=true);
+ tabs.forEach((tab,i)=>tab.onclick=()=>{
+  page.dataset.choice=i+1;
+  preview(i+1);
+ });
+ preview([2,3,4].includes(choice)?choice:1);
+})();
+</script>
 <script>
 "use strict";
 const catalog=[["乾","乾为天","111111","乾","天行健。"],["坤","坤为地","000000","坤","地势坤。"],["屯","水雷屯","010001","屯","云雷，屯。"],["蒙","山水蒙","100010","蒙","山下出泉，蒙。"],["需","水天需","010111","需","云上于天，需。"],["讼","天水讼","111010","訟","天与水违行，讼。"],["师","地水师","000010","師","地中有水，师。"],["比","水地比","010000","比","地上有水，比。"],["小畜","风天小畜","110111","小畜","风行天上，小畜。"],["履","天泽履","111011","履","上天下泽，履。"],["泰","地天泰","000111","泰","天地交，泰。"],["否","天地否","111000","否","天地不交，否。"],["同人","天火同人","111101","同人","天与火，同人。"],["大有","火天大有","101111","大有","火在天上，大有。"],["谦","地山谦","000100","謙","地中有山，谦。"],["豫","雷地豫","001000","豫","雷出地奋，豫。"],["随","泽雷随","011001","隨","泽中有雷，随。"],["蛊","山风蛊","100110","蠱","山下有风，蛊。"],["临","地泽临","000011","臨","泽上有地，临。"],["观","风地观","110000","觀","风行地上，观。"],["噬嗑","火雷噬嗑","101001","噬嗑","雷电，噬嗑。"],["贲","山火贲","100101","賁","山下有火，贲。"],["剥","山地剥","100000","剝","山附地上，剥。"],["复","地雷复","000001","復","雷在地中，复。"],["无妄","天雷无妄","111001","无妄","天下雷行，物与无妄。"],["大畜","山天大畜","100111","大畜","天在山中，大畜。"],["颐","山雷颐","100001","頤","山下有雷，颐。"],["大过","泽风大过","011110","大過","泽灭木，大过。"],["坎","坎为水","010010","坎","水洊至，习坎。"],["离","离为火","101101","離","明两作，离。"],["咸","泽山咸","011100","咸","山上有泽，咸。"],["恒","雷风恒","001110","恒","雷风，恒。"],["遁","天山遁","111100","遯","天下有山，遁。"],["大壮","雷天大壮","001111","大壯","雷在天上，大壮。"],["晋","火地晋","101000","晉","明出地上，晋。"],["明夷","地火明夷","000101","明夷","明入地中，明夷。"],["家人","风火家人","110101","家人","风自火出，家人。"],["睽","火泽睽","101011","睽","上火下泽，睽。"],["蹇","水山蹇","010100","蹇","山上有水，蹇。"],["解","雷水解","001010","解","雷雨作，解。"],["损","山泽损","100011","損","山下有泽，损。"],["益","风雷益","110001","益","风雷，益。"],["夬","泽天夬","011111","夬","泽上于天，夬。"],["姤","天风姤","111110","姤","天下有风，姤。"],["萃","泽地萃","011000","萃","泽上于地，萃。"],["升","地风升","000110","升","地中生木，升。"],["困","泽水困","011010","困","泽无水，困。"],["井","水风井","010110","井","木上有水，井。"],["革","泽火革","011101","革","泽中有火，革。"],["鼎","火风鼎","101110","鼎","木上有火，鼎。"],["震","震为雷","001001","震","洊雷，震。"],["艮","艮为山","100100","艮","兼山，艮。"],["渐","风山渐","110100","漸","山上有木，渐。"],["归妹","雷泽归妹","001011","歸妹","泽上有雷，归妹。"],["丰","雷火丰","001101","豐","雷电皆至，丰。"],["旅","火山旅","101100","旅","山上有火，旅。"],["巽","巽为风","110110","巽","随风，巽。"],["兑","兑为泽","011011","兌","丽泽，兑。"],["涣","风水涣","110010","渙","风行水上，涣。"],["节","水泽节","010011","節","泽上有水，节。"],["中孚","风泽中孚","110011","中孚","泽上有风，中孚。"],["小过","雷山小过","001100","小過","山上有雷，小过。"],["既济","水火既济","010101","既濟","水在火上，既济。"],["未济","火水未济","101010","未濟","火在水上，未济。"]];
@@ -868,6 +950,70 @@ const seq=i=>String(i+1).padStart(2,'0');
 function emblem(bits){
  return '<svg viewBox="0 0 84 '+(bits.length*12-4)+'" aria-hidden="true">'+[...bits].map((v,i)=>'<path d="M0 '+(i*12+4)+(v==='1'?'h84':'h35m14 0h35')+'" fill="none" stroke="currentColor" stroke-width="8"/>').join('')+'</svg>';
 }
+// 图片解码完成才撤下占位。每一次请求独立，切卦后丢弃旧请求的结果。
+const pendingArt=new WeakMap();
+function loadArt(img,file,ratio){
+ const box=img.parentElement,large=img===zoomed;
+ const same=img.getAttribute('src')?.split('?')[0]===file;
+ if(same&&box.dataset.load!=='error'&&(img.naturalWidth||pendingArt.has(img)))return;
+ const retry=same&&box.dataset.load==='error';
+ box.classList.remove('developing');
+ const task={};
+ pendingArt.set(img,task);
+ const began=performance.now();
+ if(ratio)box.style.setProperty('--ratio',ratio);
+ box.style.setProperty('--beat',-(began%1800)+'ms');
+ box.dataset.load='pending';
+ box.setAttribute('aria-busy','true');
+ if(!large){
+  if(box.dataset.label)box.setAttribute('aria-label',box.dataset.label);
+  delete box.dataset.label;
+ }else{
+  one('#retryArt').hidden=true;one('#scale').disabled=true;
+ }
+ function finish(ok){
+  if(task!==pendingArt.get(img))return;
+  pendingArt.delete(img);
+  img.onload=img.onerror=null;
+  box.removeAttribute('aria-busy');
+  if(large){one('#scale').disabled=!ok;one('#retryArt').hidden=ok}
+  if(ok){
+   delete box.dataset.load;
+   if(!reduced.matches&&performance.now()-began>110&&img.animate){
+    box.classList.add('developing');
+    const fade=img.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
+    fade.onfinish=fade.oncancel=()=>box.classList.remove('developing');
+   }
+  }else{
+   box.dataset.load='error';
+   if(!large){
+    box.dataset.label=box.getAttribute('aria-label');
+    box.setAttribute('aria-label','图片加载失败，点击重试');
+   }
+  }
+ }
+ img.onerror=()=>finish(false);
+ img.onload=async()=>{
+  if(img.decode)try{await img.decode()}catch{}
+  finish(img.complete&&img.naturalWidth>0);
+ };
+ if(retry)img.removeAttribute('src');
+ if(!same||img.complete||retry)img.src=retry&&location.protocol!=='file:'?file+'?retry='+Date.now():file;
+ if(img.complete&&img.naturalWidth)finish(true);
+}
+function openArt(box,work){
+ if(box.dataset.load==='error'){
+  loadArt(box.querySelector('img'),work.image);
+  return;
+ }
+ zoomed.alt=work.alt;
+ loadArt(zoomed,work.image,work.width/work.height);
+ light.showModal();scale(false);
+}
+one('#retryArt').onclick=e=>{
+ e.stopPropagation();
+ loadArt(zoomed,zoomed.getAttribute('src').split('?')[0]);
+};
 function updateView(v){
  const follow=exposed>0&&v!==3;
  if(motion||exposed>=0)settle(-1);
@@ -879,7 +1025,7 @@ function updateView(v){
   if(!a.hidden && !gallery.hidden){
    const image=a.querySelector('img');
    const file=image.getAttribute('data-source');
-   if(image.getAttribute('src')!==file)image.src=file;
+   loadArt(image,file,image.getAttribute('width')/image.getAttribute('height'));
   }
  });
  all('.prose,.info').forEach(e=>e.scrollTop=0);
@@ -890,9 +1036,12 @@ function updateView(v){
  try{localStorage.setItem(bookmark,hash)}catch{}
  clearTimeout(preloadTimer);
  if(!navigator.connection?.saveData)preloadTimer=setTimeout(()=>{
-  for(const n of [current+2,current]){
+  if(gallery.querySelector('article:not([hidden]) [data-load]'))return;
+  // 首选同卦的另两幅，读者来回切换系列时可直接命中缓存。
+  const targets=view===3?[current+2,current]:[current+1];
+  for(const n of targets){
    paintings[n]?.forEach((work,i)=>{
-    if(view!==3&&view!==i)return;
+    if(view!==3&&view===i)return;
     const img=new Image();
     img.fetchPriority='low';img.src=work.image;
    });
@@ -925,6 +1074,7 @@ function selectHex(i){
   img.setAttribute('width',work.width);
   img.setAttribute('height',work.height);
   img.alt=work.alt;
+  delete img.parentElement.dataset.label;
   article.querySelector('.canvas').setAttribute('aria-label','放大《'+work.title+'》');
   article.querySelector('h3').textContent=work.title;
  });
@@ -1116,12 +1266,14 @@ function dissolve(){
   const animation=layer.animate([{opacity:1},{opacity:0}],{duration:285,easing:'cubic-bezier(.35,0,.28,1)'});
   animation.onfinish=animation.oncancel=()=>discard(layer);
  };
+ // 当前画位还在加载时，立即让出旧画。新图由画位独立显现。
+ if(images.some(img=>img.parentElement.dataset.load)){release();return}
  // 连按只保留最后一个目标。旧图片的迟到回调不能盖回新画。
  Promise.all(images.map(img=>img.decode?.().catch(()=>{}))).then(()=>{
   if(token!==revision)return;
   clearTimeout(releaseTimer);releaseTimer=setTimeout(release,42);
  });
- releaseTimer=setTimeout(release,1600);
+ releaseTimer=setTimeout(release,55);
 }
 function changeScene(value,hex=false){
  if(hex&&(value<0||value>=catalog.length))return;
@@ -1149,12 +1301,8 @@ function scale(full){
  box.scrollLeft=full?(box.scrollWidth-box.clientWidth)/2:0;
  box.scrollTop=full?(box.scrollHeight-box.clientHeight)/2:0;
 }
-one('#imageArea').onclick=one('#scale').onclick=()=>scale(light.className!=='full');
-all('.canvas').forEach(b=>b.onclick=()=>{
- const src=b.querySelector('img');
- zoomed.src=src.src;zoomed.alt=src.alt;
- light.showModal();scale(false);
-});
+one('#imageArea').onclick=one('#scale').onclick=()=>{if(!zoomed.parentElement.dataset.load)scale(!light.classList.contains('full'))};
+all('.canvas').forEach((b,i)=>b.onclick=()=>openArt(b,paintings[current+1][i]));
 document.onkeydown=e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||cast.open||indexBox.open||light.open||one("#about").open)return;
  if(readings[current+1]&&e.key.toLowerCase()==='r'){e.preventDefault();if(!e.repeat)toggleFold(0);return}
@@ -1168,7 +1316,8 @@ function enter(){stopFade();
  let hash=preview?'':location.hash;
  if(!hash)try{hash=localStorage.getItem(bookmark)||''}catch{}
  const [number,mode]=hash.slice(1).split('-').map(Number);
- view=[1,2,3,4].includes(mode)?mode-1:0;
+ const picked=Number(one('.page').dataset.choice);
+ view=picked?picked-1:([1,2,3,4].includes(mode)?mode-1:0);
  selectHex(catalog[number-1]?number-1:0);
  if(preview)openForeword();
 }
@@ -1205,6 +1354,8 @@ function populateFolds(name,trio,reading,review){
  one('.readingBody').classList.toggle('plain',!illustrated);
  all('.pair').forEach((pair,i)=>{
   const crop=pair.querySelector('.detailCrop'),image=crop.firstElementChild;
+  pendingArt.delete(image);image.onload=image.onerror=null;
+  crop.removeAttribute('aria-busy');delete crop.dataset.load;delete crop.dataset.label;
   image.removeAttribute('src');
   crop.hidden=!illustrated;
   pair.querySelector('h4').textContent=reading?.sections[i][0]||'';
@@ -1270,6 +1421,9 @@ function setCaption(p,text){
 }
 function refreshLabels(){
  const trio=paintings[current+1],review=trio&&reviews[current+1];
+ const layout=current+'-'+(view===3?'multi':'solo');
+ if(gallery.dataset.labels===layout)return;
+ gallery.dataset.labels=layout;
  const question=(view===3&&review?.compareQuestion)||readings[current+1]?.question;
  const line=one('#keyLine');
  one('#readerQuestion').textContent=readings[current+1]?.question||question;
@@ -1346,7 +1500,7 @@ function prepare(n){stopFade();
  if(exposed>=0&&exposed!==n)settle(-1);
  const wing=spreads[n],front=faces[n];
  if(!n)all('.detailCrop').forEach((c,i)=>{
-  if(!c.hidden&&!c.firstElementChild.hasAttribute('src'))c.firstElementChild.src=paintings[current+1][c.dataset.art].image;
+  if(!c.hidden&&!c.firstElementChild.hasAttribute('src'))loadArt(c.firstElementChild,paintings[current+1][c.dataset.art].image);
  });
  wing.hidden=false;
  if(!n&&wing.dataset.hex!==String(current)){
@@ -1439,10 +1593,7 @@ window.addEventListener('resize',()=>{
  const area=spreads[exposed].querySelector('.flow');
  if(area.dataset.progress)area.scrollTop=Number(area.dataset.progress)*(area.scrollHeight-area.clientHeight);
 });
-all('.detailCrop').forEach((b,i)=>b.onclick=()=>{
- const work=paintings[current+1][b.dataset.art];zoomed.src=work.image;zoomed.alt=work.alt;
- light.showModal();scale(false);
-});
+all('.detailCrop').forEach(b=>b.onclick=()=>openArt(b,paintings[current+1][b.dataset.art]));
 
 all('.flow,.identity,.prose,#matrix,dialog,#imageArea').forEach(area=>{
  let idle;
@@ -1575,6 +1726,9 @@ toss.onclick=()=>{
  if(brief)land();else setTimeout(land,350);
 };
 one('#resetCast').onclick=()=>{restoreCast([]);saveCast()};
+// iOS 上自动聚焦也会触发 :focus-visible。只在指针操作期间隐去边框。
+document.addEventListener('pointerdown',()=>document.documentElement.removeAttribute('data-keys'),true);
+document.addEventListener('keydown',()=>document.documentElement.setAttribute('data-keys',''),true);
 one('#castOpen').onclick=()=>{
  const saved=savedRounds();
  if(!diagram.childElementCount||saved.join()!==rounds.join()||toss.hasAttribute('aria-busy')||values.length===6&&one('#outcome').hidden)restoreCast(saved);
@@ -1587,6 +1741,11 @@ let firstVisit=true;
 try{firstVisit=!localStorage.getItem(bookmark)}catch{}
 window.onhashchange=enter;
 enter();
+all('.page header,.page aside,.page .stage').forEach(el=>el.inert=false);
+all('.canvas[data-ready]').forEach(el=>el.removeAttribute('data-ready'));
+delete one('.page').dataset.choice;
+delete one('.page').dataset.boot;
+one('.page').removeAttribute('aria-busy');
 if(firstVisit&&!foreword.open)openForeword();
 
 </script></body></html>
