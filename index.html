@@ -640,7 +640,7 @@ dialog::backdrop{background:#1c2e401f}
 :is(#about,#cast) .head{flex:none;padding:clamp(20px,4.8dvh,40px) 0 clamp(16px,3dvh,26px);justify-content:flex-start;gap:18px}
 #about h3{outline:none}
 :is(#about,#cast) .head:after{content:"";width:36px;height:1px;background:#aebeca}
-#about .essay{color:var(--text);font-size:var(--reading);line-height:1.95;overflow:auto;overscroll-behavior:contain;text-wrap:pretty;scrollbar-width:thin}
+#about .essay{color:var(--text);font-size:var(--reading);line-height:1.95;overflow:auto;overscroll-behavior:contain;text-wrap:wrap;text-align:left;scrollbar-width:thin}
 #about .essay p+p{margin-top:1.1em}
 #about .details{display:flex;flex:none;justify-content:flex-end;margin-top:clamp(14px,3dvh,26px);padding-bottom:15px}
 :is(#begin,#toss,#leaveCast){color:var(--heading);font-size:var(--ui);font-weight:400;gap:10px;min-height:44px}
@@ -652,7 +652,7 @@ dialog::backdrop{background:#1c2e401f}
 @media(max-width:375px){:is(#begin,#toss,#leaveCast){gap:6px}}
 @media(max-height:510px){:is(#about,#cast) .head{padding:14px 0 12px}#about .details{margin-top:12px;padding:0 0 4px}}
 @media(prefers-reduced-motion:reduce){#about::backdrop{transition:none}}
-.essay .seriesName{white-space:nowrap}
+.essay :is(.seriesName,.keep){white-space:nowrap}
 :root{--ease-out:cubic-bezier(.23,1,.32,1)}
 #castOpen{width:auto;min-width:48px;min-height:min(44px,var(--h));gap:6px;justify-content:flex-end;font-size:var(--ui);color:var(--heading)}
 #castOpen .cast-sign{width:1.385em;height:auto;transform:translateY(-.07em);pointer-events:none}
@@ -901,9 +901,9 @@ html[data-keys] :is(.flow,.prose,.identity):focus-visible{outline:none;box-shado
 </div></dialog>
 <dialog id="about" aria-labelledby="aboutTitle"><div class="paper"><div class="head"><h3 id="aboutTitle" tabindex="-1" autofocus>序</h3></div>
 <div class="essay" tabindex="0">
-<p>风从田野上经过。近处的草伏下去，远处的树也向一边倾斜。风没有形状，草木替它留下了痕迹。</p>
-<p>读《周易》，也常从这样的小处开始。未济卦里，一只小狐快要渡过河，尾巴却湿了。往前翻一卦，名叫既济，开头竟也写着「濡其尾」。事情到了哪一步，有时要俯下身来，才看得清。</p>
-<p>《易象》把每一卦画三次。<span class="seriesName">「万象」</span>随卦义变换画法，<span class="seriesName">「至简」</span>以线与色写聚散与进退，<span class="seriesName">「诗境」</span>将卦意寄于山水与日常。有时，画一株低头的草，就有了风。</p>
+<p>风从田野上经过。近处的草伏下去，远处的树也向<span class="keep">一边</span>倾斜。风没有形状，草木替它留下了痕迹。</p>
+<p>读《周易》，也常从这样的小处开始。未济卦里，<span class="keep">一只</span>小狐快要渡过河，尾巴却湿了。往前翻一卦，名叫既济，开头竟也写着「濡其尾」。事情到了哪一步，有时要俯下身来，才看得清。</p>
+<p>《易象》把每一卦画三次。<span class="seriesName">「万象」</span>随卦义变换画法，<span class="seriesName">「至简」</span>以线与色写聚散与进退，<span class="seriesName">「诗境」</span>将卦意寄于山水与日常。有时，画一株低头的草，<span class="keep">就有了风。</span></p>
 </div><div class="details"><button id="begin" type="button">进入<svg width="36" height="12" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34l-6-5m6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div></div></dialog>
 <dialog id="light" aria-label="放大作品"><div id="imageArea"><img alt=""><button id="retryArt" hidden>点击重试</button></div><div class="tools"><button id="scale" aria-label="查看原尺寸"><svg class="icon plus" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg><svg class="icon minus" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg></button><button class="dismiss" aria-label="关闭大图"><svg class="icon close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg></button></div></dialog>
 <script data-shell>
@@ -944,7 +944,7 @@ const reviews={"1":{"compareQuestion":"天行不息，画到哪里才算画完�
 const trigram={'111':'乾 · 天','011':'兑 · 泽','101':'离 · 火','001':'震 · 雷','110':'巽 · 风','010':'坎 · 水','100':'艮 · 山','000':'坤 · 地'};
 const one=s=>document.querySelector(s), all=s=>document.querySelectorAll(s);
 const matrix=one('#matrix'), search=one('.find input'), indexBox=one('#index'), light=one('#light'), zoomed=one('#imageArea img'), gallery=one('#gallery');
-let current=0,view=0,preloadTimer;
+let current=0,view=0,preloadTimer,warmId=0,direction=0;
 const bookmark='yixiang.position';
 const seq=i=>String(i+1).padStart(2,'0');
 function emblem(bits){
@@ -979,6 +979,7 @@ function loadArt(img,file,ratio){
   if(large){one('#scale').disabled=!ok;one('#retryArt').hidden=ok}
   if(ok){
    delete box.dataset.load;
+   if(box.classList.contains('canvas')&&!box.parentElement.hidden)scheduleArt();
    if(!reduced.matches&&performance.now()-began>110&&img.animate){
     box.classList.add('developing');
     const fade=img.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
@@ -1014,7 +1015,25 @@ one('#retryArt').onclick=e=>{
  e.stopPropagation();
  loadArt(zoomed,zoomed.getAttribute('src').split('?')[0]);
 };
-function updateView(v){
+// 可见画作到齐后才排队。切换时取消未发出的请求，后台一次只取一幅。
+function scheduleArt(){
+ clearTimeout(preloadTimer);
+ const id=++warmId,net=navigator.connection;
+ if(net?.saveData||['slow-2g','2g'].includes(net?.effectiveType))return;
+ if(gallery.querySelector('article:not([hidden]) .canvas[data-load]'))return;
+ const ahead=paintings[current+1+(direction||1)];
+ const queue=view===3?(ahead||[]).slice():direction&&ahead?[ahead[view]]:paintings[current+1].filter((_,i)=>i!==view);
+ function next(){
+  if(id!==warmId||document.hidden||!queue.length||exposed===0||light.open||cast.open||indexBox.open)return;
+  const img=new Image();
+  img.fetchPriority='low';
+  img.onload=next;
+  img.src=queue.shift().image;
+ }
+ preloadTimer=setTimeout(next,450);
+}
+function updateView(v,travel=0){
+ direction=travel;
  const follow=exposed>0&&v!==3;
  if(motion||exposed>=0)settle(-1);
  view=v;
@@ -1034,21 +1053,9 @@ function updateView(v){
  const hash='#'+seq(current)+'-'+(view+1);
  if(location.hash!==hash)history.replaceState(null,'',hash);
  try{localStorage.setItem(bookmark,hash)}catch{}
- clearTimeout(preloadTimer);
- if(!navigator.connection?.saveData)preloadTimer=setTimeout(()=>{
-  if(gallery.querySelector('article:not([hidden]) [data-load]'))return;
-  // 首选同卦的另两幅，读者来回切换系列时可直接命中缓存。
-  const targets=view===3?[current+2,current]:[current+1];
-  for(const n of targets){
-   paintings[n]?.forEach((work,i)=>{
-    if(view!==3&&view===i)return;
-    const img=new Image();
-    img.fetchPriority='low';img.src=work.image;
-   });
-  }
- },450);
+ scheduleArt();
 }
-function selectHex(i){
+function selectHex(i,travel=0){
  if(i<0||i>=catalog.length)return;
  clearFold(); current=i;
  const [shortName,name,bits,traditional,verse]=catalog[i];
@@ -1064,7 +1071,6 @@ function selectHex(i){
  one('#hex').innerHTML=emblem(bits);
  one('#parts').innerHTML=[bits.slice(0,3),bits.slice(3)].map((tri,j)=>'<div>'+(j?'下卦':'上卦')+emblem(tri)+'<b>'+trigram[tri]+'</b></div>').join('');
  const trio=paintings[i+1];
- document.title='易象 · '+name;
  populateFolds(name,trio,readings[i+1],reviews[i+1]);
  one('#back').disabled=i===0;
  one('#next').disabled=i===catalog.length-1;
@@ -1081,7 +1087,7 @@ function selectHex(i){
 
  all('#matrix button').forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));
  one('.identity').scrollTop=0;
- updateView(view);
+ updateView(view,travel);
 }
 matrix.innerHTML=catalog.map((a,i)=>'<button aria-label="'+seq(i)+' '+a[1]+'"><small>'+seq(i)+'</small><span>'+a[0]+'</span></button>').join('');
 const cells=all('#matrix button');
@@ -1159,9 +1165,14 @@ function filter(){
  fitRows();matrix.scrollTop=0;
  if(!q)showSelection();
 }
-function openIndex(event){
- search.value='';filter();indexBox.showModal();fitRows();
- if(!event||event.pointerType!=='touch')search.focus({preventScroll:true});
+function openIndex(){
+ search.value='';filter();
+ const selected=cells[current];
+ selected.setAttribute('autofocus','');
+ indexBox.showModal();
+ selected.removeAttribute('autofocus');
+ fitRows();
+ selected.focus({preventScroll:true});
  showSelection();
 }
 one('#pick').onclick=one('#mobilePick').onclick=one('#countPick').onclick=openIndex;
@@ -1275,17 +1286,17 @@ function dissolve(){
  });
  releaseTimer=setTimeout(release,55);
 }
-function changeScene(value,hex=false){
+function changeScene(value,hex=false,travel=0){
  if(hex&&(value<0||value>=catalog.length))return;
  if(value===(hex?current:view)&&!motion&&exposed<0)return;
  const smooth=!motion&&!reduced.matches&&gallery.animate&&gallery.attachShadow;
  if(smooth)holdScene();else stopFade();
- if(hex)selectHex(value);else updateView(value);
+ if(hex)selectHex(value,travel);else updateView(value);
  if(smooth)dissolve();
 }
 window.addEventListener('resize',stopFade);
 matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',stopFade);
-function step(delta){changeScene(current+delta,true)}
+function step(delta){changeScene(current+delta,true,delta)}
 one('#back').onclick=()=>step(-1);
 one('#next').onclick=()=>step(1);
 all('nav button').forEach((b,i)=>b.onclick=()=>changeScene(i));
